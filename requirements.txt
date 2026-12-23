@@ -1,0 +1,12 @@
+bpy==5.3.1
+ezdxf==1.4.5
+mapbox_earcut==2.1.0
+numpy==2.5.3
+opencv-python-headless==5.1.0.95
+openpyxl==3.1.5
+pillow==13.0.0.post1
+pymupdf==2.3
+pyoidn==2.5.1.0
+scipy==1.18.1
+shapely==2.2.0
+trimesh==5.2.6

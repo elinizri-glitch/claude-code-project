@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>אשכול גנים הרב קוקיס</title>
+<meta name="claude:search" content="מודל תלת־ממד של אשכול גנים הרב קוקיס 10 בבת ים, לפי תוכניות האדריכל. סיור הליכה בחדרים, מעבר בין קומות, ותצוגת סוג הבנייה: בטון, בלוקים וגבס.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--panel:#f6f5f1;--ink:#2b2d33;--soft:#62656d;--line:#d6d3c9;--on:#51535a;--onink:#fff;--yel:#e1bf26}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--panel:#26282d;--ink:#f0efe9;--soft:#b3b4b8;--line:#43464d;--on:#e1bf26;--onink:#1f2023}}
+:root[data-theme=dark]{color-scheme:dark;--panel:#26282d;--ink:#f0efe9;--soft:#b3b4b8;--line:#43464d;--on:#e1bf26;--onink:#1f2023}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;font-family:Rubik,system-ui,sans-serif;font-size:16px;color:var(--ink);background:#cfd9e2}
+#view{position:absolute;inset:0;touch-action:none;outline:none;cursor:grab}#view:active{cursor:grabbing}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px;border-radius:6px}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}#view:focus-visible{box-shadow:inset 0 -4px var(--yel)}
+.bar{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;display:flex;gap:2px}
+.bar button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+#floors{top:12px;right:12px;flex-direction:column;width:148px}
+#floors button{text-align:right}
+#modes{top:12px;left:12px}
+#side{position:absolute;top:12px;right:172px;width:250px;max-height:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;overflow:auto}
+#side h2{font-size:15px;font-weight:600;margin:6px 8px}
+#side button{display:flex;gap:10px;width:100%;text-align:right;align-items:center}
+#side button:hover{background:color-mix(in srgb,var(--on) 12%,transparent)}
+#side .num{font-variant-numeric:tabular-nums;color:var(--soft);min-width:30px}
+#side i{width:12px;height:12px;border-radius:3px;margin-inline-start:auto;flex:none}
+#map{position:absolute;left:12px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer}
+#map canvas{display:block;width:300px;height:156px}
+#info{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 14px;max-width:min(420px,calc(100% - 24px));text-align:center;line-height:1.4}
+#info:empty{display:none}
+#legend{position:absolute;bottom:12px;right:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;line-height:1.9}
+#legend span{display:inline-block;width:18px;height:18px;border-radius:3px;vertical-align:-4px;margin-inline-end:8px;border:1px solid var(--line)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels div{position:absolute;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:5px;padding:2px 7px;font-size:13px;white-space:nowrap}
+#load{position:absolute;inset:0;background:#cfd9e2;color:#2b2d33;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:20px}
+#load h1{font-size:26px;font-weight:600;margin:0}
+#load progress{width:min(320px,80vw);height:10px;accent-color:#51535a}
+#stick{position:absolute;right:20px;bottom:24px;width:120px;height:120px;border-radius:50%;background:color-mix(in srgb,var(--panel) 70%,transparent);border:1px solid var(--line);touch-action:none}
+#stick b{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:var(--on)}
+[hidden]{display:none!important}
+#side:not(.open){display:none}
+@media (max-width:900px){
+ #floors{flex-direction:row;width:auto;right:8px;left:8px;top:8px;overflow-x:auto}#floors button{white-space:nowrap;padding:0 11px;flex:1 0 auto;text-align:center}
+ #modes{top:66px;left:8px;right:8px;overflow-x:auto}#modes button{white-space:nowrap;padding:0 11px;flex:1 0 auto}
+ #side{top:124px;right:8px;width:min(270px,calc(100% - 16px));}
+ #map{left:8px;bottom:8px}#map canvas{width:190px;height:99px}
+ #side.open:not([hidden])~#stick,#side.open:not([hidden])~#legend,#side.open:not([hidden])~#info,#side.open:not([hidden])~#map{display:none}
+ #side{max-height:calc(100% - 132px)}
+ #info{bottom:128px}#legend{bottom:128px;right:8px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="מודל תלת־ממד של הבניין"></canvas>
+<div id="labels"></div>
+<div id="floors" class="bar" role="group" aria-label="קומות"></div>
+<div id="side" hidden><h2 id="sideT"></h2><div id="rooms"></div></div>
+<div id="modes" class="bar" role="group" aria-label="תצוגה">
+ <button id="mOrbit" aria-pressed="true">מבט על</button><button id="mWalk" aria-pressed="false">הליכה</button><button id="mType" aria-pressed="false">סוג בנייה</button><button id="roomsBtn" aria-pressed="false">חדרים</button>
+</div>
+<div id="legend" hidden><div><span style="background:#9e9c97"></span>בטון יצוק</div><div><span style="background:#aba8a0;background-image:linear-gradient(#c9c6bf 2px,transparent 2px),linear-gradient(90deg,#c9c6bf 2px,transparent 2px);background-size:9px 6px"></span>קיר בלוקים</div><div><span style="background:#ced1cd"></span>מחיצת גבס</div></div>
+<div id="map"><canvas width="600" height="312" aria-label="מפת הקומה. לחיצה על המפה מעבירה לנקודה"></canvas></div>
+<div id="stick" hidden><b></b></div>
+<div id="info" role="status"></div>
+<div id="load"><h1>אשכול גנים הרב קוקיס</h1><progress id="bar" max="1" value="0"></progress><div id="msg">טוען את המודל</div></div>
+<script type="module">
+{
+const $=s=>document.querySelector(s), msg=$('#msg');
+let THREE,OrbitControls,GLTFLoader,MeshoptDecoder;
+try{ [THREE,{OrbitControls},{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]); }
+catch(e){ msg.textContent='לא ניתן לטעון את מנוע התצוגה. בדקו את החיבור לרשת ורעננו את הדף.'; throw e; }
+const F=[['all','כל הבניין'],['3','גג'],['2','קומה שנייה'],['1','קומה ראשונה'],['0','קומת קרקע']];
+const NAMES={render:'שליכט אקרילי חוץ, גוון Mirage OW520P',plaster:'טיח פנים וצבע, גוון Toast & Butter',concrete:'בטון יצוק',block:'קיר בלוקים',gypsum:'מחיצת גבס',bamboo:'חיפוי במבוק Endurance עד גובה 240',cork:'חיפוי שעם טבעי',oakpvc:'רצפת PVC Taralay Impression, Habana 1070',terr80:'גרניט פורצלן דמוי טרצו 80/80',terr60:'גרניט פורצלן דמוי טרצו 60/60',ceppo:'טרצו Ceppo, מדרגות פנים',skirtpt:'פנל כדוגמת הריצוף',birch:'נגרות סנדוויץ׳ ליבנה בלכה',hplwood:'עץ',finw:'רפפות HPL דמוי עץ 2230',lamp:'גוף תאורה עגול שקוע',pvcw:'פנל PVC / לוח לבן',white:'פורמייקה לבנה',quartz:'משטח אבן קיסר לבן',ceramic:'כלים סניטריים',alu:'אלומיניום ופלדה, RAL 7015',steelw:'פלדה צבועה, RAL 9010',yel:'פלדה צבועה צהוב, RAL 1023',grn:'מעקה פנים, RAL 6021',door:'דלת פח, RAL 9002',inox:'נירוסטה',glass:'זיגוג',acoust:'תקרה אקוסטית 60/60',tray:'מגשי פח, תקרת אזור רטוב',ceilw:'תקרה מטויחת / גבס',hpl_p:'חיפוי HPL סגול',hpl_g:'חיפוי HPL ירוק',hpl_b:'חיפוי HPL אפור־כחול',coping:'קופינג אבן',gravel:'חצץ לבן על הגג',paving:'ריצוף משתלבת Siena',deck:'דק עץ איפאה',r_lightblue:'גומי יצוק תכלת',r_pink:'גומי יצוק ורוד',r_darkblue:'גומי יצוק כחול',r_yellow:'גומי יצוק צהוב',sand:'ארגז חול',plant:'גינון',leaf:'צמחייה',expand:'רשת אקספנדד, מסתור מיזוג',mirror:'מראה',rug:'שטיח כניסה',water:'מיכל מים / שירותים כימיים'};
+const CN={120:'120',130:'130',220:'220',230:'230',320:'320',330:'330'};
+const matName=n=>NAMES[n]||(/^p\d/.test(n)?`צבע משי בגוון כיתה ${n.slice(1)}`:/^t\d/.test(n)?(n==='t00'?'קרמיקה 20/60':`קרמיקה 20/60, רובה בגוון כיתה ${n.slice(1)}`):/^h\d/.test(n)?`HPL בגוון כיתה ${n.slice(1)}`:'');
+const canvas=$('#view'), R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2)); R.toneMapping=THREE.AgXToneMapping; R.toneMappingExposure=1.55; R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate=false;
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(50,1,.05,600);
+// sky: used as backdrop and for reflections only; diffuse light is baked
+const sk=document.createElement('canvas'); sk.width=1024; sk.height=512; const sg=sk.getContext('2d'), gr=sg.createLinearGradient(0,0,0,512); [[0,'#5f95cf'],[.3,'#93bbe2'],[.47,'#dbe7ef'],[.5,'#e6ebec'],[.505,'#b9b5ab'],[1,'#8f8b82']].forEach(c=>gr.addColorStop(...c)); sg.fillStyle=gr; sg.fillRect(0,0,1024,512);
+const sky=new THREE.CanvasTexture(sk); sky.mapping=THREE.EquirectangularReflectionMapping; sky.colorSpace=THREE.SRGBColorSpace; scene.background=sky; const pm=new THREE.PMREMGenerator(R); scene.environment=pm.fromEquirectangular(sky).texture;
+THREE.ShaderChunk.lights_fragment_maps=THREE.ShaderChunk.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );','#ifndef USE_LIGHTMAP\n iblIrradiance += getIBLIrradiance( geometryNormal ) * .8;\n#endif').replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );','float occ=1.;\n#ifdef USE_LIGHTMAP\n occ=clamp(dot(lightMapTexel.rgb,vec3(.9)),.12,1.);\n#endif\n radiance += occ*getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );');
+const sun=new THREE.DirectionalLight(0xfff1dc,3.4); const az=215*Math.PI/180, el=48*Math.PI/180; sun.position.set(Math.sin(az)*Math.cos(el)*80,Math.sin(el)*80,-Math.cos(az)*Math.cos(el)*80); sun.castShadow=true; sun.shadow.mapSize.set(4096,4096); Object.assign(sun.shadow.camera,{left:-34,right:34,top:30,bottom:-26,near:10,far:160}); sun.shadow.bias=-.0004; sun.shadow.normalBias=.03; scene.add(sun);
+const packed=async u=>{ const e=document.getElementById('file:'+u); if(!e) return null; const t=atob(e.textContent), a=new Uint8Array(t.length); for(let i=0;i<t.length;i++) a[i]=t.charCodeAt(i); e.remove(); return new Blob([a]); };
+const pn=await packed('nav.json'), nav=pn?JSON.parse(await pn.text()):await (await fetch('nav.json')).json();
+const total={}, got={}; const setP=()=>{const g=Object.values(got).reduce((a,b)=>a+b,0), t=Object.values(total).reduce((a,b)=>a+b,0); $('#bar').value=t?g/t:0; msg.textContent=`טוען את המודל: ${(g/1048576).toFixed(0)} מתוך ${(t/1048576).toFixed(0)} MB`;};
+async function grab(u,size){ const pk=await packed(u); if(pk) return pk; total[u]=size; got[u]=0; const r=await fetch(u); if(!r.ok) throw new Error(u); const rd=r.body.getReader(), ch=[]; for(;;){const {done,value}=await rd.read(); if(done)break; ch.push(value); got[u]+=value.length; setP();} return new Blob(ch); }
+let blobs; const SZ=/*SIZES*/{"model-s.glb": 9561104, "light0.jpg": 935806, "light1.jpg": 755318, "light2.jpg": 820871, "light3.jpg": 492310}/*END*/;
+try{ blobs=await Promise.all(Object.entries(SZ).map(async([u,s])=>[u,await grab(u,s)])); }catch(e){ msg.textContent='טעינת המודל נכשלה. רעננו את הדף כדי לנסות שוב.'; throw e; }
+blobs=Object.fromEntries(blobs); msg.textContent='מכין את התצוגה';
+const LM=await Promise.all([0,1,2,3].map(async i=>{const b=blobs[`light${i}.jpg`]; if(!b) return null; const im=await createImageBitmap(b,{colorSpaceConversion:'none'}); const t=new THREE.Texture(im); t.flipY=false; t.channel=1; t.colorSpace=THREE.SRGBColorSpace; t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; t.needsUpdate=true; return t;}));
+const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await blobs['model-s.glb'].arrayBuffer(),'');
+const groups={}, ANI=Math.min(8,R.capabilities.getMaxAnisotropy()), mats=new Map(), pick=[];
+const at=n=>({f0:0,f1:1,f2:2})[n.slice(0,2)]??3;
+for(const g of [...gltf.scene.children]){
+  const root=new THREE.Group(); root.name=g.name; const a=at(g.name), inst=new Map();
+  g.traverse(o=>{ if(!o.isMesh) return; o.updateWorldMatrix(true,false);
+    const isI=o.parent!==g&&o!==g&&g.userData.name!==o.name&&/^(bush|tree)/.test(o.name)||/^(bush|tree)/.test(o.parent?.name||'');
+    const lit=!isI&&o.geometry.attributes.uv1&&LM[a]&&o.material.name!=='glass', key=o.material.name+(lit?a:'x'); let m=mats.get(key);
+    if(!m){ m=o.material.clone(); m.name=o.material.name; for(const t of [m.map,m.normalMap]) if(t){t.anisotropy=ANI;} if(lit){m.lightMap=LM[a]; m.lightMapIntensity=2.6*Math.PI;} if(m.name==='glass'){m.depthWrite=false; m.envMapIntensity=1.2; m.metalness=.0; m.roughness=.03; m.opacity=.2;} m.side=m.name==='leaf'||m.name==='expand'||m.transparent?THREE.DoubleSide:THREE.DoubleSide; mats.set(key,m); }
+    if(isI){ const k=o.geometry.uuid; if(!inst.has(k)) inst.set(k,{geo:o.geometry,m,list:[]}); inst.get(k).list.push(o.matrixWorld.clone()); return; }
+    const q=new THREE.Mesh(o.geometry,m); q.matrixAutoUpdate=false; q.matrix.copy(o.matrixWorld); q.castShadow=m.name!=='glass'&&!g.name.endsWith('_ceil')||g.name.endsWith('_ceil')&&m.name!=='glass'; q.receiveShadow=true; root.add(q); pick.push(q); });
+  for(const {geo,m,list} of inst.values()){ const q=new THREE.InstancedMesh(geo,m,list.length); list.forEach((x,i)=>q.setMatrixAt(i,x)); q.castShadow=q.receiveShadow=true; root.add(q); pick.push(q); }
+  scene.add(root); groups[g.name]=root;
+}
+// ---- state
+let floor='all', walk=false, type=false; const cur={x:0,y:0,z:0};
+const P=(x,y,z=0)=>new THREE.Vector3((x-3955)/100,z/100,-(y+900)/100), inv=v=>[v.x*100+3955,-v.z*100-900];
+function apply(){
+  const n=floor==='all'||walk?9:+floor;
+  for(const [k,g] of Object.entries(groups)){
+    const f=/^f(\d)/.exec(k); let v=true;
+    if(f){ v=+f[1]<=n; if(k.endsWith('_ceil')) v=+f[1]<n; if(k.endsWith('_shell')) v=v&&type; if(k.endsWith('_walls')) v=v&&!type; }
+    else if(k==='roof_top') v=n>3; else if(k.startsWith('roof')||k==='pergola') v=n>=3; else if(k==='pipes') v=n>=3; else if(k==='trees') v=walk||n>=3; 
+    g.visible=v;
+  }
+  R.shadowMap.needsUpdate=true; $('#legend').hidden=!type;
+  document.querySelectorAll('#floors button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===floor)); $('#mOrbit').setAttribute('aria-pressed',!walk); $('#mWalk').setAttribute('aria-pressed',walk); $('#mType').setAttribute('aria-pressed',type);
+  $('#stick').hidden=!(walk&&matchMedia('(pointer:coarse)').matches); rooms(); labels(); drawMap();
+}
+const orb=new OrbitControls(cam,canvas); orb.enableDamping=true; orb.dampingFactor=.09; orb.maxPolarAngle=Math.PI*.495; orb.minDistance=2; orb.maxDistance=110; orb.zoomToCursor=true;
+let fly=null; function goTo(p,t,ms=900){ if(matchMedia('(prefers-reduced-motion:reduce)').matches) ms=0; fly={p0:cam.position.clone(),t0:orb.target.clone(),p,t,s:performance.now(),ms}; }
+function overview(){ const nar=cam.aspect<1?1.7:1; if(floor==='all') goTo(new THREE.Vector3(-27*nar,17*nar,30*nar),new THREE.Vector3(0,5,1)); else { const z=floor==='3'?11.5:+floor*3.84; goTo(new THREE.Vector3(0,z+31*nar,19*nar),new THREE.Vector3(0,z,0)); } }
+// ---- walking
+const EYE=1.55, keys={}; let yaw=0,pitch=0,feet=0, stick={x:0,y:0};
+const grids=nav.floors.map(f=>Uint8Array.from(atob(f.grid),c=>c.charCodeAt(0)));
+const solid=(i,x,y)=>{const c=Math.floor((x-nav.x0)/10), r=Math.floor((y-nav.y0)/10); if(c<0||r<0||c>=nav.nx||r>=nav.ny) return false; const k=r*nav.nx+c; return grids[i][k>>3]>>(7-(k&7))&1;};
+const VOID=[[2199,-1730,2574,-1010],[5309,-1730,5709,-1010]], inR=(x,y,r)=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3];
+function heights(x,y){ const o=[]; const st=inR(x,y,[3414,-960,3898,-660]), b=inR(x,y,[2124,-1805,5784,5]);
+  if(!st) o.push(0);
+  if(b&&!st) for(const i of [1,2,3]) if(!(i===2&&VOID.some(v=>inR(x,y,v)))&&(i<3||y>-985)) o.push(i*384);
+  if(st) for(const z of [0,384,768]){ if(x<3563) o.push(z+192); else if(y>-810) o.push(z+Math.max(0,Math.min(176,Math.ceil((3898-x)/30)*16))); else o.push(z+192+Math.max(0,Math.min(192,Math.ceil((x-3563)/30)*16))); if(z===0&&x>3563&&y<-810) o.push(0); }
+  if(inR(x,y,[1785,-1645,2130,-815])) for(const z of [0,384]){ if(y>-1003) o.push(z+384); else if(y<-1322) o.push(z+192); else if(x>1939) o.push(z+Math.min(176,Math.ceil((-1003-y)/29)*16)); else o.push(z+192+Math.min(176,Math.ceil((y+1322)/29)*16)); }
+  return o; }
+function step(dt){
+  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-stick.y, s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stick.x; const l=Math.hypot(f,s); 
+  if(l>.05){ const v=(keys.ShiftLeft||keys.ShiftRight?4.4:2.3)*dt*Math.min(1,l)/l, dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*v, dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v; let [x,y]=inv(cam.position);
+    const ok=(nx,ny)=>{ const h=heights(nx,ny).filter(q=>Math.abs(q-feet)<=40).sort((a,b)=>Math.abs(a-feet)-Math.abs(b-feet)); if(!h.length) return null; const z=h[0], onStair=inR(nx,ny,[3414,-960,3898,-660]), i=Math.min(2,Math.max(0,Math.round(z/384))); if(onStair&&z%384!==0){ if(inR(nx,ny,[3552,-834,3910,-786])) return null; } else for(const [a,b] of [[0,0],[14,0],[-14,0],[0,14],[0,-14]]) if(solid(z%384===0?i:Math.floor(z/384)>2?2:Math.floor(z/384),nx+a,ny+b)&&z<1152) return null; return z; };
+    for(const [a,b] of [[dx*100,-dz*100],[dx*100,0],[0,-dz*100]]){ const z=ok(x+a,y+b); if(z!==null){ x+=a;y+=b;feet=z;break; } }
+    const p=P(x,y); cam.position.x=p.x; cam.position.z=p.z; moved=true; }
+  const ty=feet/100+EYE; cam.position.y+=(ty-cam.position.y)*Math.min(1,dt*12); cam.rotation.set(pitch,yaw,0,'YXZ');
+}
+let moved=true;
+function enter(r){ floor=String(r.f); const was=walk; walk=true; orb.enabled=false; feet=r.f*384; cam.fov=cam.aspect<1?80:66; cam.updateProjectionMatrix(); cam.position.copy(P(r.v[0],r.v[1],feet+EYE*100)); const t=P(r.v[2],r.v[3]); yaw=Math.atan2(-(t.x-cam.position.x),-(t.z-cam.position.z)); pitch=-.08; fly=null; apply(); $('#info').textContent=`${r.n} ${r.id}`; if(!was) canvas.focus({preventScroll:true}); $('#side').classList.remove('open'); moved=true; }
+function setWalk(on){ if(on){ const f=floor==='all'||floor==='3'?0:+floor; if(f===0&&floor!=='0') { enter({f:0,v:[1700,-1900,3000,-1300],n:'הכניסה לחצר',id:''}); hint(); return; } enter(nav.rooms.find(r=>r.f===f&&r.n==='מבואה')); hint(); } else { walk=false; orb.enabled=true; cam.fov=50; cam.updateProjectionMatrix(); orb.target.set(cam.position.x-Math.sin(yaw)*4,cam.position.y,cam.position.z-Math.cos(yaw)*4); apply(); overview(); $('#info').textContent=''; } }
+const hint=()=>{ $('#info').textContent=matchMedia('(pointer:coarse)').matches?'גוררים כדי להסתכל, והעיגול בפינה מתקדם':'גוררים כדי להסתכל, חצים או WASD כדי ללכת, Shift למהירות'; };
+// ---- ui
+for(const [f,n] of F){ const b=document.createElement('button'); b.textContent=innerWidth<600?{all:'הכול',3:'גג',2:'קומה 2',1:'קומה 1',0:'קרקע'}[f]:n; b.dataset.f=f; b.onclick=()=>{ floor=f; if(walk){ walk=false; orb.enabled=true; cam.fov=50; cam.updateProjectionMatrix(); $('#info').textContent=''; } if(innerWidth>900) $('#side').classList.add('open'); apply(); overview(); }; $('#floors').append(b); }
+$('#mOrbit').onclick=()=>walk&&setWalk(false); $('#mWalk').onclick=()=>!walk&&setWalk(true); $('#mType').onclick=()=>{type=!type; apply();}; $('#roomsBtn').onclick=()=>{ if(floor==='all'||floor==='3'){floor='0';apply();overview();} $('#side').classList.toggle('open'); sync(); };
+const sync=()=>{ $('#roomsBtn').setAttribute('aria-pressed',$('#side').classList.contains('open')&&!$('#side').hidden); size(); };
+const CL={120:'#fad769',130:'#517276',220:'#c39586',230:'#669393',320:'#ac6c5a',330:'#c1c799'};
+function rooms(){ queueMicrotask(sync); const L=nav.rooms.filter(r=>String(r.f)===floor); $('#side').hidden=!L.length; if(!L.length) return; $('#sideT').textContent='כניסה לחדר'; $('#rooms').replaceChildren(...L.map(r=>{ const b=document.createElement('button'); b.innerHTML=`<span class="num">${r.id}</span><span>${r.n}</span>${r.cls&&CL[r.cls]?`<i style="background:${CL[r.cls]}"></i>`:''}`; b.onclick=()=>enter(r); return b; })); }
+let lab=[]; function labels(){ lab=walk||floor==='all'||floor==='3'?[]:nav.rooms.filter(r=>String(r.f)===floor).map(r=>{const d=document.createElement('div'); d.textContent=r.n; return {d,p:P(r.c[0],r.c[1],r.f*384+60)};}); $('#labels').replaceChildren(...lab.map(l=>l.d)); }
+const mc=$('#map canvas'), mx=mc.getContext('2d'), MS=.148, mX=x=>(x-1900)*MS+4, mY=y=>(120-y)*MS+4;
+function drawMap(){ const cs=getComputedStyle(document.documentElement), ink=cs.getPropertyValue('--ink'), i=walk?Math.min(2,Math.round((feet-60)/384)):Math.min(2,floor==='all'?0:+floor); mx.clearRect(0,0,600,312); for(const r of nav.rooms) if(r.f===i){ mx.globalAlpha=.55; mx.fillStyle=CL[r.cls]||(r.n.startsWith('מרפסת')?'#9fc3e6':'#cfcabd'); for(const q of r.r) mx.fillRect(mX(q[0]),mY(q[3]),(q[2]-q[0])*MS,(q[3]-q[1])*MS); } mx.globalAlpha=1; mx.fillStyle=ink; for(const w of nav.floors[Math.max(0,i)].walls) mx.fillRect(mX(w[0]),mY(w[3]),Math.max(2,(w[2]-w[0])*MS),Math.max(2,(w[3]-w[1])*MS));
+  mx.font='600 24px Rubik,sans-serif'; mx.textAlign='center'; mx.fillText('צ',22,30); mx.beginPath(); mx.moveTo(22,38); mx.lineTo(15,54); mx.lineTo(29,54); mx.fill();
+  if(walk){ const [x,y]=inv(cam.position); mx.save(); mx.translate(mX(x),mY(y)); mx.rotate(-yaw); mx.fillStyle='#c8362c'; mx.beginPath(); mx.moveTo(0,-17); mx.lineTo(11,11); mx.lineTo(0,5); mx.lineTo(-11,11); mx.fill(); mx.restore(); } }
+$('#map').onclick=e=>{ const b=mc.getBoundingClientRect(), x=((e.clientX-b.left)/b.width*600-4)/MS+1900, y=120-((e.clientY-b.top)/b.height*312-4)/MS, i=walk?Math.min(2,Math.max(0,Math.round((feet-60)/384))):floor==='all'||floor==='3'?0:+floor; if(solid(i,x,y)||(i&&!inR(x,y,[2150,-1780,5758,-20]))||(i===2&&VOID.some(v=>inR(x,y,v)))||inR(x,y,[3414,-960,3898,-660])) return; const c=nav.rooms.find(r=>r.f===i&&r.r.some(q=>inR(x,y,q))); const a=yaw, keep=walk; enter({f:i,v:[x,y,x+100,y],n:c?.n||'חצר',id:c?.id||''}); if(keep) yaw=a; };
+addEventListener('keydown',e=>{ if(walk&&!e.ctrlKey&&!e.metaKey){ keys[e.code]=true; if(e.code.startsWith('Arrow')&&document.activeElement===canvas) e.preventDefault(); } if(e.code==='Escape'&&walk) setWalk(false); }); addEventListener('keyup',e=>{keys[e.code]=false;}); addEventListener('blur',()=>{for(const k in keys) keys[k]=false;});
+let dr=null; const ray=new THREE.Raycaster(), v2=new THREE.Vector2();
+canvas.addEventListener('pointerdown',e=>{ dr={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,id:e.pointerId}; canvas.focus({preventScroll:true}); if(walk) canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove',e=>{ if(!dr||!walk||e.pointerId!==dr.id) return; const k=.0042; yaw+=(e.clientX-dr.x)*k; pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-dr.y)*k)); dr.x=e.clientX; dr.y=e.clientY; moved=true; });
+canvas.addEventListener('pointerup',e=>{ if(!dr) return; const d=Math.hypot(e.clientX-dr.sx,e.clientY-dr.sy); dr=null; if(d>5) return; v2.set(e.offsetX/canvas.clientWidth*2-1,1-e.offsetY/canvas.clientHeight*2); ray.setFromCamera(v2,cam); const h=ray.intersectObjects(pick.filter(o=>o.parent.visible),false).find(h=>h.object.material.name!=='glass'); const n=h&&matName(h.object.material.name); $('#info').textContent=n||''; });
+const sb=$('#stick'), kn=$('#stick b'); const mv=e=>{ const b=sb.getBoundingClientRect(); let x=(e.clientX-b.left-60)/42,y=(e.clientY-b.top-60)/42; const l=Math.hypot(x,y); if(l>1){x/=l;y/=l;} stick={x,y}; kn.style.transform=`translate(${x*34}px,${y*34}px)`; };
+sb.addEventListener('pointerdown',e=>{sb.setPointerCapture(e.pointerId);mv(e);}); sb.addEventListener('pointermove',e=>{if(sb.hasPointerCapture(e.pointerId)) mv(e);}); for(const t of ['pointerup','pointercancel']) sb.addEventListener(t,()=>{stick={x:0,y:0};kn.style.transform='';});
+const size=()=>{ const w=innerWidth,h=innerHeight; R.setSize(w,h,false); canvas.style.width='100%'; canvas.style.height='100%'; cam.aspect=w/h; const off=w>900&&!walk&&$('#side').classList.contains('open')&&!$('#side').hidden?200:0; if(off) cam.setViewOffset(w,h,off,0,w,h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }; addEventListener('resize',size); size();
+cam.position.set(-30,20,34); orb.target.set(0,5,1); apply(); overview(); if(fly) fly.ms=0;
+let last=performance.now(), nMap=0; function loop(t){ const dt=Math.min(.05,(t-last)/1000); last=t;
+  if(walk){ step(dt); if(moved&&t-nMap>60){ drawMap(); nMap=t; moved=false; } }
+  else { if(fly){ const k=fly.ms?Math.min(1,(t-fly.s)/fly.ms):1, e=k*k*(3-2*k); cam.position.lerpVectors(fly.p0,fly.p,e); orb.target.lerpVectors(fly.t0,fly.t,e); if(k>=1) fly=null; } orb.update(); }
+  if(lab.length){ const v=new THREE.Vector3(); for(const l of lab){ v.copy(l.p).project(cam); l.d.style.left=(v.x*.5+.5)*innerWidth+'px'; l.d.style.top=(.5-v.y*.5)*innerHeight+'px'; l.d.hidden=v.z>1; } }
+  let ex=1.55; if(walk){ const [x,y]=inv(cam.position), i=Math.round((feet-60)/384); if((i===0&&inR(x,y,[4740,-1480,4975,-1335]))||(i===1&&inR(x,y,[2140,-1780,5770,-15])&&!nav.rooms.some(r=>r.f===1&&!r.n.startsWith('מרפסת')&&r.r.some(q=>inR(x,y,q))))) ex=2.5; } R.toneMappingExposure+=(ex-R.toneMappingExposure)*Math.min(1,dt*4);
+  R.render(scene,cam); requestAnimationFrame(loop); }
+canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); $('#load').hidden=false; msg.textContent='התצוגה נעצרה. רעננו את הדף כדי להמשיך.'; });
+globalThis.__k={enter,sim:(k,n)=>{for(const c in keys)keys[c]=false;keys[k]=true;for(let i=0;i<n;i++)step(.05);keys[k]=false;const [x,y]=inv(cam.position);return [Math.round(x),Math.round(y),feet];},face:a=>{yaw=a;},nav,cam,R,setFloor:f=>{floor=f;apply();overview();if(fly)fly.ms=0;},scene};
+requestAnimationFrame(t=>{last=t;loop(t);$('#load').hidden=true;});
+}
+</script>
+</body>
+</html>

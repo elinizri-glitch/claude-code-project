@@ -1,0 +1,31 @@
+# source drawings and anything extracted straight from them (not ours to publish)
+/src/
+/dxf/
+/off/
+/work/*
+!/work/*.py
+*.pdf
+*.dwg
+*.dxf
+*.xlsx
+
+# build output, logs, caches, installed packages
+/out/
+/pub/
+/site/model.glb
+/model/r/
+/model/hold/
+/model/*.glb
+/model/*.npy
+/model/*.pkl
+/model/*.png
+/model/*.log
+/model/prof.txt
+/model/bkdone
+node_modules/
+__pycache__/
+
+# secrets
+.env*
+*.pem
+*.key

@@ -7,7 +7,7 @@ The page keeps one folder for every date that was filmed, `site/status/<yyyy-mm-
 | `model.glb` | The site on that date, metres, same zero as the planned building |
 | `light.jpg` | Light of the large surfaces, computed in Blender |
 | `nav.json` | Ground heights and what cannot be walked through |
-| `map.jpg` | The site from above |
+| `map.jpg` | The site from above (kept with the date, not shown in the page) |
 | `piles.json` | Optional pile marks. Read from the foundation plan, so not in this repository |
 
 `index.json` holds the text of each date: what is seen, the stages (`done`, `work`, `none`), what the film did not show, the starting points for walking.

@@ -7,6 +7,8 @@
 | Folder | Contents |
 | --- | --- |
 | `site/` | The viewer: `index.html`, the model (`model-s.glb`), baked light and room data |
+| `site/status/` | The site as it was on every filmed date, one folder a date (tab סטטוס נוכחי) |
+| `rounds/` | Scripts that build a filmed date and add it to the page, see [rounds/README.md](rounds/README.md) |
 | `model/` | Python scripts that build the geometry, textures and light, plus browser checks |
 | `work/` | Scripts that read the architect's drawings (their output is not saved here) |
 | `npm/` | Model compression and the single-file offline HTML packer |
@@ -27,7 +29,7 @@ Open http://localhost:8000. This needs internet access for three.js and the font
 cd npm && npm ci && mkdir -p ../out && node single.mjs ../out/kokis.html
 ```
 
-The result (about 17 MB) opens in any modern browser without internet access.
+The result (about 25 MB, with every filmed date) opens in any modern browser without internet access.
 
 ## Rebuild the model
 

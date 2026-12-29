@@ -29,3 +29,10 @@ __pycache__/
 .env*
 *.pem
 *.key
+
+# status rounds: positions read from the foundation plan, and the scene of each date (survey data) stay private
+/site/status/*/piles.json
+/rounds/scene_*.py
+/rounds/levels.py
+/rounds/tx/
+/rounds/out/
